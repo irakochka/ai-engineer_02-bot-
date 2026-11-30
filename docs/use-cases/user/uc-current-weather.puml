@@ -1,0 +1,39 @@
+@startuml UC_CurrentWeather
+
+title Сценарий — Текущая погода (/weather)
+
+actor "Пользователь" as user
+participant "Telegram" as telegram
+participant "Бот" as bot
+participant "WeatherAPI.com" as weather
+
+user -> telegram : Отправляет /weather <город>
+telegram -> bot : Передаёт update через webhook
+activate bot
+bot -> bot : Разбирает команду и название города
+alt Город не указан
+    bot --> telegram : Отправляет подсказку формата /weather <город>
+else Город указан
+    bot -> weather : GET /v1/current.json?key=…&q=<город>&lang=ru
+    activate weather
+    alt Погода найдена
+        weather --> bot : Локация, местное время и текущая погода
+        bot -> bot : Форматирует ответ на русском
+        bot --> telegram : Отправляет погоду, температуру, ветер и влажность
+    else Город не найден
+        weather --> bot : HTTP 400 — location not found
+        bot --> telegram : Отправляет сообщение «Не нашёл город» и формат
+    else Сервис недоступен или ключ неверный
+        weather --> bot : Ошибка / нет ответа
+        bot --> telegram : Отправляет сообщение о недоступности сервиса
+    end
+    deactivate weather
+end
+telegram --> user : Показывает ответ бота
+deactivate bot
+
+note over user, bot
+    Название города может состоять из нескольких слов
+    и быть написано на русском или английском.
+end note
+@enduml

@@ -1,0 +1,43 @@
+@startuml UC_ConvertCurrency
+
+title Сценарий — Конвертация валют (/convert)
+
+actor "Пользователь" as user
+participant "Telegram" as telegram
+participant "Бот" as bot
+participant "Frankfurter API" as frankfurter
+
+user -> telegram : Отправляет /convert <сумма> <из> <в>
+telegram -> bot : Передаёт update через webhook
+activate bot
+bot -> bot : Разбирает сумму и коды валют
+alt Формат некорректный
+    bot --> telegram : Возвращает подсказку формата
+else Валюты совпадают
+    bot -> bot : Использует курс 1
+    bot --> telegram : Отправляет исходную сумму и курс 1
+else Формат корректный, валюты различаются
+    bot -> frankfurter : GET /v2/rate/{из}/{в}
+    activate frankfurter
+    alt Курс найден
+        frankfurter --> bot : Дата курса и значение rate
+        bot -> bot : Вычисляет и форматирует результат
+        bot --> telegram : Отправляет сумму, результат, дату и курс
+    else Валюта не поддерживается
+        frankfurter --> bot : HTTP 422 — неизвестная валюта
+        bot --> telegram : Отправляет сообщение «Не знаю такую валюту» и формат
+    else Сервис недоступен или вернул ошибку
+        frankfurter --> bot : Ошибка / нет ответа
+        bot --> telegram : Отправляет сообщение о недоступности сервиса
+    end
+    deactivate frankfurter
+end
+telegram --> user : Показывает ответ бота
+deactivate bot
+
+note over user, bot
+    Пример: /convert 100 USD EUR.
+    Дробная часть может вводиться через точку или запятую;
+    регистр команды и кодов валют не важен.
+end note
+@enduml

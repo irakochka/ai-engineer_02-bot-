@@ -7,7 +7,7 @@ This project is the `08-hono-telegram-bot` lesson, copied into its own repositor
 - `src/server.mjs` is the entry point. It starts the Node.js server and attempts to register the Telegram webhook.
 - `src/presentation/` contains Hono routes and HTTP handling. Keep request parsing, HTTP status codes, webhook secret checks, and routing here.
 - `src/application/` contains use cases for bot commands and must not depend on Hono or HTTP request objects.
-- `src/adapter/` contains integrations with Telegram and external APIs (weather, jokes, currency).
+- `src/adapter/` contains integrations with Telegram and external APIs (weather and currency).
 - Keep dependencies flowing from presentation to application and adapters; application may use adapters. Adapters must not import presentation or application modules.
 - `docs/` contains the lesson diagrams and supporting materials.
 

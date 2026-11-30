@@ -1,5 +1,5 @@
 {
-  "name": "08-hono-telegram-bot",
+  "name": "02-01-bot",
   "private": true,
   "type": "module",
   "scripts": {

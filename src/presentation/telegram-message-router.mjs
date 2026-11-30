@@ -4,26 +4,23 @@ import {startUseCase} from "../application/start-use-case.mjs";
 import {convertCurrencyUseCase} from "../application/convert-currency-use-case.mjs";
 import {weatherUseCase} from "../application/weather-use-case.mjs";
 import {showCommandsUseCase} from "../application/show-commands-use-case.mjs";
-import {showJokeUseCase} from "../application/show-joke-use-case.mjs";
 
 async function routeMessage(message) {
-    if (!message?.text) return null;
+    if (!message?.text) return showCommandsUseCase.execute();
 
     const [command, ...args] = message.text.trim().split(/\s+/);
 
     switch (command.toLowerCase().split("@")[0]) {
         case "/start":
-            return startUseCase.execute();
+            return startUseCase.execute(message.from?.first_name);
         case "/convert":
             return convertCurrencyUseCase.execute(args.join(" "));
         case "/weather":
             return weatherUseCase.execute(args.join(" "));
-        case "/joke":
-            return {joke: true, category: args[0] || "Any"};
         case "/help":
             return showCommandsUseCase.execute();
         default:
-            return "Неизвестная команда.\n\n" + showCommandsUseCase.execute();
+            return showCommandsUseCase.execute();
     }
 }
 
@@ -40,12 +37,6 @@ telegramMessageRoutes.post("/webhook", async c => {
     }
 
     const text = await routeMessage(update?.message);
-    if (text?.joke && update.message?.chat?.id) {
-        await showJokeUseCase.execute(update.message.chat.id, text.category);
-
-        return c.json({ok: true});
-    }
-
     if (text && update.message?.chat?.id) await telegramApiClient.sendMessage(update.message.chat.id, text);
 
     return c.json({ok: true});

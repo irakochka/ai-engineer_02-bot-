@@ -1,32 +1,23 @@
-const geocodingUrl = "https://geocoding-api.open-meteo.com/v1/search";
-const forecastUrl = "https://api.open-meteo.com/v1/forecast";
+import { WEATHER_API_KEY } from "../../token.mjs";
+
+const baseUrl = "https://api.weatherapi.com/v1/current.json";
 
 export const weatherApiClient = {
     async getCurrentWeather(city) {
-        const searchUrl = new URL(geocodingUrl);
+        const url = new URL(baseUrl);
+        url.searchParams.set("key", WEATHER_API_KEY);
+        url.searchParams.set("q", city);
+        url.searchParams.set("lang", "ru");
 
-        searchUrl.searchParams.set("name", city);
-        searchUrl.searchParams.set("count", "1");
-        searchUrl.searchParams.set("language", "ru");
-        searchUrl.searchParams.set("format", "json");
+        const response = await fetch(url);
+        const data = await response.json();
 
-        const searchResponse = await fetch(searchUrl);
-        const locations = await searchResponse.json();
-        const location = locations.results?.[0];
+        if (!response.ok) {
+            const error = new Error(data.error?.message ?? "WeatherAPI error");
+            error.code = data.error?.code === 1006 ? "CITY_NOT_FOUND" : "WEATHER_SERVICE_ERROR";
+            throw error;
+        }
 
-        if (!location) throw new Error(`Город «${city}» не найден`);
-
-        const forecast = new URL(forecastUrl);
-
-        forecast.searchParams.set("latitude", location.latitude);
-        forecast.searchParams.set("longitude", location.longitude);
-        forecast.searchParams.set("current", "temperature_2m,wind_speed_10m,weather_code");
-
-        const forecastResponse = await fetch(forecast);
-        const data = await forecastResponse.json();
-
-        if (!forecastResponse.ok) throw new Error("Weather API error");
-
-        return {...location, current: data.current};
+        return data;
     },
 };

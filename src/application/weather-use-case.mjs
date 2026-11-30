@@ -1,27 +1,22 @@
 import {weatherApiClient} from "../adapter/weather-api-client.mjs";
 
-const weatherDescriptions = {
-    0: "ясно",
-    1: "преимущественно ясно",
-    2: "переменная облачность",
-    3: "пасмурно",
-    61: "дождь",
-    71: "снег",
-    95: "гроза"
-};
+const usage = "Формат: /weather <город>\nНапример: /weather Минск";
 
 export const weatherUseCase = {
     async execute(city) {
-        if (!city.trim()) return "Формат: /weather Москва";
+        const normalizedCity = city.trim();
+        if (!normalizedCity) return `🤔 Не указан город.\n${usage}`;
 
         try {
-            const data = await weatherApiClient.getCurrentWeather(city.trim());
-            const current = data.current;
-            const description = weatherDescriptions[current.weather_code] ?? "неизвестные условия";
+            const data = await weatherApiClient.getCurrentWeather(normalizedCity);
+            const { location, current } = data;
 
-            return `Погода в городе ${data.name}: ${description}, ${current.temperature_2m} °C, ветер ${current.wind_speed_10m} км/ч.`;
+            return `🌤 ${location.name}, ${location.country} (${location.localtime})\n${current.condition.text}, ${current.temp_c}°C (ощущается как ${current.feelslike_c}°C)\nВетер ${current.wind_kph} км/ч, влажность ${current.humidity}%`;
         } catch (error) {
-            return `Не удалось получить погоду: ${error.message}`;
+            if (error.code === "CITY_NOT_FOUND") {
+                return `❌ Не нашёл город «${normalizedCity}».\n${usage}`;
+            }
+            return "⚠️ Сервис погоды сейчас недоступен, попробуй позже.";
         }
     },
 };

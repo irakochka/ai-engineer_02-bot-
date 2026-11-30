@@ -1,0 +1,27 @@
+@startuml UC_StartGreeting
+
+title Сценарий — Знакомство с ботом (/start)
+
+actor "Пользователь" as user
+participant "Telegram" as telegram
+participant "Бот" as bot
+
+user -> telegram : Отправляет /start
+telegram -> bot : Передаёт update через webhook
+activate bot
+bot -> bot : Определяет команду без учёта регистра
+alt В профиле Telegram указано имя
+    bot -> bot : Формирует приветствие с именем
+else Имени в профиле нет
+    bot -> bot : Формирует приветствие без имени
+end
+bot --> telegram : Отправляет приветствие и примеры /convert и /weather
+telegram --> user : Показывает ответ бота
+deactivate bot
+
+note over user, bot
+    Регистр команды не важен (/START = /start).
+    В группе команда может содержать имя бота:
+    /start@имя_бота.
+end note
+@enduml
