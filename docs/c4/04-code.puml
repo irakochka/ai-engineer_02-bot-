@@ -1,0 +1,64 @@
+@startuml
+title Код Telegram-бота: объекты и функции (08-hono-telegram-bot)
+
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+left to right direction
+
+package "presentation" {
+    class "http-app.mjs" as HttpApp <<module>> {
+        +app: Hono
+    }
+    class "telegram-message-router.mjs" as MessageRouter <<module>> {
+        +telegramMessageRoutes: Hono
+        -routeMessage(message): Promise<string | null>
+        +registerTelegramWebhook(): Promise<void>
+    }
+}
+
+package "application" {
+    class "start-use-case" as Start <<object>> {
+        +execute(): string
+    }
+    class "show-commands-use-case" as Commands <<object>> {
+        +execute(): string
+    }
+    class "convert-currency-use-case" as Convert <<object>> {
+        +execute(input): Promise<string>
+    }
+    class "weather-use-case" as Weather <<object>> {
+        +execute(city): Promise<string>
+    }
+}
+
+package "adapter" {
+    class "telegramApiClient" as TelegramClient <<object>> {
+        +isValidWebhookSecret(value): boolean
+        +setWebhook(url): Promise<object>
+        +sendMessage(chatId, text): Promise<Response>
+    }
+    class "frankfurterApiClient" as FrankfurterClient <<object>> {
+        +convert(amount, from, to): Promise<number>
+    }
+    class "weatherApiClient" as WeatherClient <<object>> {
+        +getCurrentWeather(city): Promise<object>
+    }
+}
+
+HttpApp --> MessageRouter : app.route("/telegram", ...)
+MessageRouter --> TelegramClient : проверка секрета, setWebhook, sendMessage
+MessageRouter --> Start : /start
+MessageRouter --> Convert : /convert
+MessageRouter --> Weather : /weather
+MessageRouter --> Commands : /help и неизвестная команда
+Start --> Commands : добавляет список команд
+Convert --> FrankfurterClient : convert(amount, from, to)
+Weather --> WeatherClient : getCurrentWeather(city)
+
+note right of MessageRouter
+  POST /telegram/webhook:
+  проверяет секрет → читает JSON → routeMessage()
+  → отправляет текст ответа в Telegram.
+end note
+
+@enduml
