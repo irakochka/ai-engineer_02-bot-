@@ -1,4 +1,4 @@
-export const showCommandsUseCase = {
+export const unrecognizedMessageUseCase = {
     execute() {
         return [
             "Рад буду помочь, выбери команду:",

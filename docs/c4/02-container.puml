@@ -1,25 +1,24 @@
-@startuml
+@startuml Container
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 
-title Контейнеры системы: локальный Telegram-бот
+title Контейнеры: Telegram-бот для валют и погоды
 
-Person(user, "Пользователь", "Общается с ботом в Telegram")
-System_Ext(telegram, "Telegram Bot API", "Доставляет обновления и принимает ответы")
-System_Ext(frankfurter, "Frankfurter API", "Курсы валют")
-System_Ext(openMeteo, "Open-Meteo API", "Геокодирование и погода")
+Person(user, "Пользователь", "Пишет команды боту в Telegram")
+System_Ext(telegram, "Telegram Bot API", "Webhook, setWebhook и sendMessage")
+System_Ext(frankfurter, "Frankfurter API", "Валютные курсы")
+System_Ext(weatherApi, "WeatherAPI.com", "Текущая погода")
+System_Ext(ngrok, "ngrok", "Публикует локальный сервер по HTTPS во время разработки")
 
-System_Boundary(botSystem, "Система бота") {
-    Container(ngrok, "ngrok Tunnel", "ngrok", "Публикует локальный порт 3000 по HTTPS")
-    Container(backend, "Telegram-бот", "Node.js, Hono", "Принимает webhook, выполняет команды и отправляет ответы")
+System_Boundary(botSystem, "Система Telegram-бота") {
+    Container(backend, "Bot backend", "Node.js, Hono", "Принимает webhook, маршрутизирует команды, вызывает сценарии и отправляет ответы")
 }
 
 Rel(user, telegram, "Отправляет команды и читает ответы")
-Rel(telegram, ngrok, "Отправляет POST /telegram/webhook", "HTTPS")
-Rel(ngrok, backend, "Передаёт запросы", "HTTP localhost:3000")
-Rel(backend, ngrok, "Получает текущий публичный URL", "HTTP localhost:4040")
-Rel(backend, telegram, "setWebhook и sendMessage", "HTTPS")
-Rel(backend, frankfurter, "Получает курс валют", "HTTPS")
-Rel(backend, openMeteo, "Ищет город и получает погоду", "HTTPS")
+Rel(telegram, backend, "POST /telegram/webhook", "HTTPS через ngrok в локальной разработке")
+Rel(backend, telegram, "setWebhook, sendMessage", "HTTPS")
+Rel(backend, ngrok, "Получает публичный URL туннеля", "HTTP localhost:4040; регистрация webhook")
+Rel(backend, frankfurter, "Получает курс и дату", "HTTPS")
+Rel(backend, weatherApi, "Получает погоду для города", "HTTPS")
 
 SHOW_LEGEND()
 @enduml

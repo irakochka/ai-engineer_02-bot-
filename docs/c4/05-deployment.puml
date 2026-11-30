@@ -1,0 +1,33 @@
+@startuml Deployment
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+
+title Развёртывание: локальная разработка Telegram-бота
+
+Person(user, "Пользователь", "Общается с ботом в Telegram")
+System_Ext(telegram, "Telegram Bot API", "Доставляет webhook и принимает ответы")
+System_Ext(frankfurter, "Frankfurter API", "Внешний сервис валютных курсов")
+System_Ext(weatherApi, "WeatherAPI.com", "Внешний сервис погоды")
+
+Deployment_Node(devMachine, "Компьютер разработчика", "Локальная среда разработки") {
+    Deployment_Node(nodeRuntime, "Node.js runtime", "Node.js 26") {
+        Container_Instance(botBackend, "Bot backend", "Node.js, Hono", "Локальный HTTP-сервер на порту 3000")
+    }
+    Deployment_Node(ngrokProcess, "ngrok process", "Локальный процесс") {
+        Container_Instance(tunnel, "HTTPS tunnel", "ngrok", "Публикует localhost:3000 и предоставляет API на localhost:4040")
+    }
+    Deployment_Node(localSecrets, "Локальная конфигурация", "Файл, исключённый из Git") {
+        ContainerDb(credentials, "token.mjs", "Локальный модуль", "Токен Telegram, секрет webhook и ключ WeatherAPI")
+    }
+}
+
+Rel(user, telegram, "Отправляет команды и получает ответы")
+Rel(telegram, tunnel, "POST /telegram/webhook", "HTTPS")
+Rel(tunnel, botBackend, "Проксирует запрос", "HTTP localhost:3000")
+Rel(botBackend, tunnel, "Читает публичный URL при старте", "HTTP localhost:4040/api/tunnels")
+Rel(botBackend, credentials, "Загружает локальные секреты")
+Rel(botBackend, telegram, "Регистрирует webhook и отправляет сообщения", "HTTPS")
+Rel(botBackend, frankfurter, "Запрашивает курс и дату", "HTTPS")
+Rel(botBackend, weatherApi, "Запрашивает текущую погоду", "HTTPS")
+
+SHOW_LEGEND()
+@enduml

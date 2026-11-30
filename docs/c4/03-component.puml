@@ -1,42 +1,40 @@
-@startuml
+@startuml Component
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 
-title Компоненты Telegram-бота (08-hono-telegram-bot)
+title Компоненты Bot backend
 
 Person(user, "Пользователь", "Отправляет команды боту")
-System_Ext(telegram, "Telegram Bot API", "Доставляет обновления и сообщения")
-System_Ext(ngrok, "ngrok", "Передаёт HTTPS-запросы локальному серверу")
+System_Ext(telegram, "Telegram Bot API", "Webhook и отправка сообщений")
 System_Ext(frankfurter, "Frankfurter API", "Курсы валют")
-System_Ext(openMeteo, "Open-Meteo API", "Поиск города и текущая погода")
+System_Ext(weatherApi, "WeatherAPI.com", "Текущая погода")
+System_Ext(ngrok, "ngrok", "Локальный HTTPS-туннель для разработки")
 
-Container_Boundary(bot, "Telegram-бот на Hono") {
-    Component(httpApp, "HTTP-приложение", "Hono", "Подключает маршрут /telegram/webhook")
-    Component(messageRouter, "telegram-message-router.mjs", "Presentation", "Проверяет секрет, разбирает команды и отправляет ответ")
-    Component(start, "start-use-case.mjs", "Application", "Формирует приветствие")
-    Component(commands, "show-commands-use-case.mjs", "Application", "Формирует список команд")
-    Component(convert, "convert-currency-use-case.mjs", "Application", "Конвертирует сумму")
-    Component(weather, "weather-use-case.mjs", "Application", "Формирует ответ о погоде")
-    Component(telegramClient, "telegram-api-client.mjs", "Adapter", "setWebhook, sendMessage и проверка секрета")
-    Component(frankfurterClient, "frankfurter-api-client.mjs", "Adapter", "Запрашивает валютный курс")
-    Component(weatherClient, "weather-api-client.mjs", "Adapter", "Ищет город и запрашивает текущую погоду")
+Container_Boundary(backend, "Bot backend — Node.js, Hono") {
+    Component(httpApp, "HTTP app", "Hono", "Подключает маршрут Telegram webhook")
+    Component(router, "Telegram message router", "Presentation", "Проверяет webhook secret, разбирает команду и выбирает сценарий")
+    Component(start, "Start use case", "Application", "Формирует приветствие с именем и примерами")
+    Component(unrecognizedMessage, "unrecognizedMessageUseCase", "Application", "Формирует ответ по умолчанию для нераспознанных сообщений")
+    Component(convert, "Convert currency use case", "Application", "Проверяет ввод, рассчитывает результат и форматирует курс")
+    Component(weather, "Weather use case", "Application", "Проверяет город и форматирует текущую погоду")
+    Component(telegramClient, "Telegram API client", "Adapter", "Проверяет webhook secret, регистрирует webhook и отправляет сообщения")
+    Component(frankfurterClient, "Frankfurter API client", "Adapter", "Получает курс и дату; классифицирует неизвестную валюту")
+    Component(weatherClient, "WeatherAPI client", "Adapter", "Запрашивает погоду с lang=ru и классифицирует ошибки API")
 }
 
-Rel(user, telegram, "Отправляет /start, /convert, /weather")
-Rel(telegram, ngrok, "Отправляет webhook", "HTTPS")
-Rel(ngrok, httpApp, "Передаёт POST /telegram/webhook", "HTTP")
-Rel(httpApp, messageRouter, "Передаёт обновление")
-Rel(messageRouter, start, "Вызывает для /start")
-Rel(start, commands, "Добавляет подсказку")
-Rel(messageRouter, commands, "Вызывает для /help и неизвестных команд")
-Rel(messageRouter, convert, "Вызывает для /convert")
-Rel(messageRouter, weather, "Вызывает для /weather")
-Rel(convert, frankfurterClient, "Запрашивает конвертацию")
+Rel(user, telegram, "Отправляет команды и читает ответы")
+Rel(telegram, httpApp, "POST /telegram/webhook", "HTTPS через ngrok при локальной разработке")
+Rel(httpApp, router, "Передаёт HTTP-запрос")
+Rel(router, telegramClient, "Проверяет secret и отправляет ответ")
+Rel(router, start, "/start")
+Rel(router, convert, "/convert")
+Rel(router, weather, "/weather")
+Rel(router, unrecognizedMessage, "Обычный текст, неизвестная команда, сообщение без текста")
+Rel(convert, frankfurterClient, "Запрашивает курс")
 Rel(weather, weatherClient, "Запрашивает погоду")
+Rel(telegramClient, telegram, "setWebhook, sendMessage", "HTTPS")
 Rel(frankfurterClient, frankfurter, "GET /v2/rate/{from}/{to}", "HTTPS")
-Rel(weatherClient, openMeteo, "Геокодирование и прогноз", "HTTPS")
-Rel(messageRouter, telegramClient, "Проверяет секрет, регистрирует webhook и отправляет ответ")
-Rel(messageRouter, ngrok, "Получает текущий публичный URL", "localhost:4040")
-Rel(telegramClient, telegram, "setWebhook и sendMessage", "HTTPS")
+Rel(weatherClient, weatherApi, "GET /v1/current.json", "HTTPS")
+Rel(router, ngrok, "Читает URL туннеля при регистрации webhook", "HTTP localhost:4040")
 
 SHOW_LEGEND()
 @enduml

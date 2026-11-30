@@ -3,10 +3,10 @@ import {telegramApiClient} from "../adapter/telegram-api-client.mjs";
 import {startUseCase} from "../application/start-use-case.mjs";
 import {convertCurrencyUseCase} from "../application/convert-currency-use-case.mjs";
 import {weatherUseCase} from "../application/weather-use-case.mjs";
-import {showCommandsUseCase} from "../application/show-commands-use-case.mjs";
+import {unrecognizedMessageUseCase} from "../application/unrecognized-message-use-case.mjs";
 
 async function routeMessage(message) {
-    if (!message?.text) return showCommandsUseCase.execute();
+    if (!message?.text) return unrecognizedMessageUseCase.execute();
 
     const [command, ...args] = message.text.trim().split(/\s+/);
 
@@ -18,9 +18,9 @@ async function routeMessage(message) {
         case "/weather":
             return weatherUseCase.execute(args.join(" "));
         case "/help":
-            return showCommandsUseCase.execute();
+            return unrecognizedMessageUseCase.execute();
         default:
-            return showCommandsUseCase.execute();
+            return unrecognizedMessageUseCase.execute();
     }
 }
 

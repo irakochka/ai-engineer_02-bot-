@@ -1,0 +1,25 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Контейнеры системы: локальный Telegram-бот
+
+Person(user, "Пользователь", "Общается с ботом в Telegram")
+System_Ext(telegram, "Telegram Bot API", "Доставляет обновления и принимает ответы")
+System_Ext(frankfurter, "Frankfurter API", "Курсы валют")
+System_Ext(openMeteo, "Open-Meteo API", "Геокодирование и погода")
+
+System_Boundary(botSystem, "Система бота") {
+    Container(ngrok, "ngrok Tunnel", "ngrok", "Публикует локальный порт 3000 по HTTPS")
+    Container(backend, "Telegram-бот", "Node.js, Hono", "Принимает webhook, выполняет команды и отправляет ответы")
+}
+
+Rel(user, telegram, "Отправляет команды и читает ответы")
+Rel(telegram, ngrok, "Отправляет POST /telegram/webhook", "HTTPS")
+Rel(ngrok, backend, "Передаёт запросы", "HTTP localhost:3000")
+Rel(backend, ngrok, "Получает текущий публичный URL", "HTTP localhost:4040")
+Rel(backend, telegram, "setWebhook и sendMessage", "HTTPS")
+Rel(backend, frankfurter, "Получает курс валют", "HTTPS")
+Rel(backend, openMeteo, "Ищет город и получает погоду", "HTTPS")
+
+SHOW_LEGEND()
+@enduml

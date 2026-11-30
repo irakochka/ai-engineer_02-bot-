@@ -1,64 +1,90 @@
-@startuml
-title Код Telegram-бота: объекты и функции (08-hono-telegram-bot)
+@startuml Code
 
+title Code: обработка команд и интеграции бота
+
+left to right direction
 skinparam packageStyle rectangle
 skinparam classAttributeIconSize 0
-left to right direction
 
-package "presentation" {
-    class "http-app.mjs" as HttpApp <<module>> {
-        +app: Hono
-    }
-    class "telegram-message-router.mjs" as MessageRouter <<module>> {
-        +telegramMessageRoutes: Hono
-        -routeMessage(message): Promise<string | null>
-        +registerTelegramWebhook(): Promise<void>
+package "src/server.mjs" {
+    class "server.mjs" as Server <<entry point>> {
+        +serve(app.fetch, port=3000)
+        +registerTelegramWebhook()
     }
 }
 
-package "application" {
-    class "start-use-case" as Start <<object>> {
-        +execute(): string
+package "src/presentation" {
+    class "http-app.mjs" as HttpApp <<Hono app>> {
+        +app
+        +notFound(404)
     }
-    class "show-commands-use-case" as Commands <<object>> {
-        +execute(): string
-    }
-    class "convert-currency-use-case" as Convert <<object>> {
-        +execute(input): Promise<string>
-    }
-    class "weather-use-case" as Weather <<object>> {
-        +execute(city): Promise<string>
+    class "telegram-message-router.mjs" as Router <<route>> {
+        +telegramMessageRoutes
+        -routeMessage(message)
+        +registerTelegramWebhook()
     }
 }
 
-package "adapter" {
-    class "telegramApiClient" as TelegramClient <<object>> {
-        +isValidWebhookSecret(value): boolean
-        +setWebhook(url): Promise<object>
-        +sendMessage(chatId, text): Promise<Response>
+package "src/application" {
+    class "start-use-case.mjs" as Start <<use case>> {
+        +execute(firstName)
     }
-    class "frankfurterApiClient" as FrankfurterClient <<object>> {
-        +convert(amount, from, to): Promise<number>
+    class "unrecognized-message-use-case.mjs" as UnrecognizedMessage <<use case>> {
+        +execute()
     }
-    class "weatherApiClient" as WeatherClient <<object>> {
-        +getCurrentWeather(city): Promise<object>
+    class "convert-currency-use-case.mjs" as Convert <<use case>> {
+        +execute(input)
+        +validate positive amount and currency codes
+        +format at most 4 decimal places
+    }
+    class "weather-use-case.mjs" as Weather <<use case>> {
+        +execute(city)
+        +format location, time, condition and measurements
     }
 }
 
-HttpApp --> MessageRouter : app.route("/telegram", ...)
-MessageRouter --> TelegramClient : проверка секрета, setWebhook, sendMessage
-MessageRouter --> Start : /start
-MessageRouter --> Convert : /convert
-MessageRouter --> Weather : /weather
-MessageRouter --> Commands : /help и неизвестная команда
-Start --> Commands : добавляет список команд
-Convert --> FrankfurterClient : convert(amount, from, to)
-Weather --> WeatherClient : getCurrentWeather(city)
+package "src/adapter" {
+    class "telegram-api-client.mjs" as TelegramClient <<adapter>> {
+        +isValidWebhookSecret(value)
+        +setWebhook(url)
+        +sendMessage(chatId, text)
+    }
+    class "frankfurter-api-client.mjs" as Frankfurter <<adapter>> {
+        +getRate(from, to)
+        +return rate and date
+        +classify HTTP 422 as unknown currency
+    }
+    class "weather-api-client.mjs" as WeatherApi <<adapter>> {
+        +getCurrentWeather(city)
+        +GET current.json with lang=ru
+        +classify WeatherAPI error 1006 as city not found
+    }
+}
 
-note right of MessageRouter
-  POST /telegram/webhook:
-  проверяет секрет → читает JSON → routeMessage()
-  → отправляет текст ответа в Telegram.
+Server --> HttpApp : starts Hono server
+Server --> Router : registers webhook after startup
+HttpApp --> Router : mounts /telegram routes
+Router --> TelegramClient : validates secret; sends response
+Router --> Start : /start + Telegram first_name
+Router --> Convert : /convert + remaining arguments
+Router --> Weather : /weather + full city name
+Router --> UnrecognizedMessage : default text, unknown command, non-text message
+Convert --> Frankfurter : getRate(from, to)
+Weather --> WeatherApi : getCurrentWeather(city)
+
+note right of Start
+  Greeting uses first_name when present
+  and shows /convert and /weather examples.
 end note
 
+note right of UnrecognizedMessage
+  Default response lists useful commands:
+  /convert and /weather; it omits /start.
+end note
+
+note bottom of Server
+  Local development reads ngrok URL from
+  http://127.0.0.1:4040/api/tunnels.
+  Credentials are loaded from local token.mjs.
+end note
 @enduml
