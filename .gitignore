@@ -1,8 +1,7 @@
 node_modules/
-.idea/
 .DS_Store
-# Local secrets
-/token.mjs
-/.env
-/.env.*
+.idea/
+token.mjs
+.env
+.env.*
 !.env.example
