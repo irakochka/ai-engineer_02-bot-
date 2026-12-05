@@ -6,7 +6,7 @@ import {weatherUseCase} from "../application/weather-use-case.mjs";
 import {unrecognizedMessageUseCase} from "../application/unrecognized-message-use-case.mjs";
 
 async function routeMessage(message) {
-    if (!message?.text) return unrecognizedMessageUseCase.execute();
+    if (typeof message.text !== "string") return unrecognizedMessageUseCase.execute();
 
     const [command, ...args] = message.text.trim().split(/\s+/);
 
@@ -33,11 +33,20 @@ telegramMessageRoutes.post("/webhook", async c => {
     try {
         update = await c.req.json();
     } catch {
-        return c.text("Invalid JSON", 400);
+        console.error("Вебхук Telegram получил некорректный JSON");
+        return c.json({ok: true});
     }
 
-    const text = await routeMessage(update?.message);
-    if (text && update.message?.chat?.id) await telegramApiClient.sendMessage(update.message.chat.id, text);
+    const message = update?.message;
+    if (message?.chat?.id == null) return c.json({ok: true});
+
+    try {
+        const text = await routeMessage(message);
+        const response = await telegramApiClient.sendMessage(message.chat.id, text);
+        if (!response.ok) console.error("Telegram отклонил сообщение", response.status);
+    } catch {
+        console.error("Не удалось обработать сообщение Telegram или отправить ответ");
+    }
 
     return c.json({ok: true});
 });
