@@ -1,0 +1,52 @@
+@startuml Component
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Компоненты Bot backend
+
+Person(user, "Пользователь", "Отправляет команды боту")
+System_Ext(telegram, "Telegram Bot API", "Доставка обновлений и отправка сообщений")
+System_Ext(frankfurter, "Frankfurter API", "Курсы валют")
+System_Ext(weatherApi, "WeatherAPI.com", "Текущая погода")
+System_Ext(ngrok, "ngrok", "Локальный HTTPS-туннель для разработки")
+
+Container_Boundary(backend, "Bot backend — Node.js, Hono") {
+    Component(httpApp, "app", "Hono", "Подключает маршруты Telegram")
+    Component(router, "telegram-message-router.mjs", "Представление", "Регистрирует вебхук, проверяет запросы и разбирает команды")
+    Component(start, "startGreetingUseCase", "Прикладная логика", "Выбирает приветствие")
+    Component(startPresenter, "startGreetingPresenter", "Представление", "Приветствие и примеры команд")
+    Component(convert, "convertCurrencyUseCase", "Прикладная логика", "Проверяет ввод и пересчитывает сумму")
+    Component(convertPresenter, "convertCurrencyPresenter", "Представление", "Результат конвертации или подсказка")
+    Component(weather, "getWeatherUseCase", "Прикладная логика", "Проверяет город и запрашивает погоду")
+    Component(weatherPresenter, "getWeatherPresenter", "Представление", "Сводка погоды или подсказка")
+    Component(unrecognizedMessage, "unrecognizedMessageUseCase", "Прикладная логика", "Выбирает подсказку по командам")
+    Component(unrecognizedMessagePresenter, "unrecognizedMessagePresenter", "Представление", "Список доступных команд")
+    Component(telegramClient, "telegramApiClient", "Адаптер", "Проверяет секрет и вызывает методы Telegram")
+    Component(frankfurterClient, "frankfurterApiClient", "Адаптер", "Получает курс валют и дату курса")
+    Component(weatherClient, "weatherApiClient", "Адаптер", "Получает текущую погоду с описанием на русском")
+}
+
+Rel(user, telegram, "Отправляет команды и читает ответы")
+Rel(telegram, httpApp, "POST /telegram/webhook", "HTTPS через ngrok при локальной разработке")
+Rel(httpApp, router, "Передаёт HTTP-запрос")
+Rel(router, telegramClient, "Проверяет секрет, при запуске регистрирует вебхук")
+Rel(router, start, "/start")
+Rel(router, convert, "/convert")
+Rel(router, weather, "/weather")
+Rel(router, unrecognizedMessage, "Обычный текст, неизвестная команда, сообщение без текста")
+Rel(start, startPresenter, "Формирует текст")
+Rel(start, telegramClient, "Отправляет ответ в чат")
+Rel(convert, convertPresenter, "Формирует текст")
+Rel(convert, telegramClient, "Отправляет ответ в чат")
+Rel(weather, weatherPresenter, "Формирует текст")
+Rel(weather, telegramClient, "Отправляет ответ в чат")
+Rel(unrecognizedMessage, unrecognizedMessagePresenter, "Формирует текст")
+Rel(unrecognizedMessage, telegramClient, "Отправляет ответ в чат")
+Rel(convert, frankfurterClient, "Запрашивает курс")
+Rel(weather, weatherClient, "Запрашивает погоду")
+Rel(telegramClient, telegram, "setWebhook, sendMessage", "HTTPS")
+Rel(frankfurterClient, frankfurter, "GET /v2/rate/{from}/{to}", "HTTPS")
+Rel(weatherClient, weatherApi, "GET /v1/current.json", "HTTPS")
+Rel(router, ngrok, "Читает URL туннеля при регистрации вебхука", "HTTP localhost:4040")
+
+SHOW_LEGEND()
+@enduml

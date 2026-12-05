@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Component>
+title Приветствие и ответ по умолчанию
+
+Container_Boundary(backend, "Bot backend") {
+    Component(router, "telegramMessageRoutes", "presentation/", "Разбирает команду")
+    Component(start, "startGreetingUseCase", "application/", "Выбирает приветствие")
+    Component(unknown, "unrecognizedMessageUseCase", "application/", "Выбирает подсказку")
+    Component(sp, "startGreetingPresenter", "presentation/", "Приветствие и примеры команд")
+    Component(up, "unrecognizedMessagePresenter", "presentation/", "Список полезных команд")
+    Component(tg, "telegramApiClient", "adapter/", "Преобразует chatId в chat_id")
+}
+System_Ext(telegram, "Telegram Bot API")
+
+Rel(router, start, "/start → {chatId, firstName}")
+Rel(router, unknown, "Другое сообщение → {chatId}")
+Rel(start, sp, "greeting(firstName) → текст")
+Rel(unknown, up, "hint() → текст")
+Rel(start, tg, "sendMessage(chatId, text)")
+Rel(unknown, tg, "sendMessage(chatId, text)")
+Rel(tg, telegram, "POST /sendMessage")
+
+@enduml

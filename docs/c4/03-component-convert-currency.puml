@@ -1,0 +1,27 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Component>
+title Конвертация валют · /convert
+
+Container_Boundary(backend, "Bot backend") {
+    Component(router, "telegramMessageRoutes", "presentation/", "Разбирает команду")
+    Component(convert, "convertCurrencyUseCase", "application/", "Проверяет сумму и коды валют")
+    Component(cp, "convertCurrencyPresenter", "presentation/", "Форматирует результат, дату и курс\nили подсказку об ошибке")
+    Component(fx, "frankfurterApiClient", "adapter/", "Возвращает дату и курс\nHTTP 422 → UNKNOWN_CURRENCY")
+    Component(tg, "telegramApiClient", "adapter/", "Преобразует chatId в chat_id")
+}
+System_Ext(frankfurter, "Frankfurter API")
+System_Ext(telegram, "Telegram Bot API")
+
+Rel(router, convert, "execute({chatId, amount, from, to})")
+Rel(convert, fx, "getRate(from, to) → {date, rate}")
+Rel(fx, frankfurter, "GET /v2/rate/{from}/{to}")
+Rel(convert, cp, "Результат или ошибка → текст")
+Rel(convert, tg, "sendMessage(chatId, text)")
+Rel(tg, telegram, "POST /sendMessage")
+note right of convert
+  Запятую в сумме роутер преобразует в точку.
+  Для одинаковых валют курс равен 1.
+  Для разных валют результат равен сумме × курс.
+end note
+@enduml
