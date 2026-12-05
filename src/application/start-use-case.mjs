@@ -1,9 +1,8 @@
-export const startUseCase = {
-    execute(firstName) {
-        const greeting = firstName
-            ? `👋 Привет, ${firstName}! Я умею конвертировать валюты и показывать погоду.`
-            : "👋 Привет! Я умею конвертировать валюты и показывать погоду.";
+import {telegramApiClient} from "../adapter/telegram-api-client.mjs";
+import {startGreetingPresenter} from "../presentation/start-greeting-presenter.mjs";
 
-        return `${greeting}\nПопробуй, например:\n/convert 100 USD EUR\n/weather Минск`;
+export const startGreetingUseCase = {
+    async execute({chatId, firstName}) {
+        await telegramApiClient.sendMessage(chatId, startGreetingPresenter.greeting(firstName));
     },
 };

@@ -20,10 +20,12 @@ export const telegramApiClient = {
         return response.json();
     },
     async sendMessage(chatId, text) {
-        return fetch(`${baseUrl}/sendMessage`, {
+        const response = await fetch(`${baseUrl}/sendMessage`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({chat_id: chatId, text})
         });
+        if (!response.ok) console.error("Telegram отклонил сообщение", response.status);
+        return response;
     },
 };

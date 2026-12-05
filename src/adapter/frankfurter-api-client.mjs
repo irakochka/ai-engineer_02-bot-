@@ -1,21 +1,24 @@
-const baseUrl = "https://api.frankfurter.dev/v2";
-
 export const frankfurterApiClient = {
+    baseUrl: "https://api.frankfurter.dev/v2",
+
+    // Returns {date, rate}; throws an error with code "UNKNOWN_CURRENCY" when the service rejects a currency
     async getRate(from, to) {
-        const response = await fetch(`${baseUrl}/rate/${from}/${to}`);
-        const data = await response.json();
+        const response = await fetch(`${this.baseUrl}/rate/${from.toLowerCase()}/${to.toLowerCase()}`);
+        const data = await response.json().catch(() => null);
 
         if (response.status === 422) {
-            const error = new Error(data.message ?? `Неизвестная валюта ${to}`);
+            const error = new Error(data?.message ?? "invalid currency");
             error.code = "UNKNOWN_CURRENCY";
-            error.currency = data.message?.match(/invalid currency: ([A-Z0-9]+)/i)?.[1] ?? to;
+            error.currency = data?.message?.split(": ")[1];
             throw error;
         }
-
-        if (!response.ok || !Number.isFinite(data.rate) || !data.date) {
-            throw new Error(data.message ?? "Frankfurter API error");
+        if (!response.ok) {
+            throw new Error(`Frankfurter responded with HTTP ${response.status}`);
+        }
+        if (!Number.isFinite(data?.rate) || data.rate <= 0 || !data.date) {
+            throw new Error(`Frankfurter responded with HTTP ${response.status} but without a valid rate or date`);
         }
 
-        return { rate: data.rate, date: data.date };
+        return {date: data.date, rate: data.rate};
     },
 };

@@ -4,7 +4,7 @@ import {registerTelegramWebhook} from "./presentation/telegram-message-router.mj
 import {TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET} from "../token.mjs";
 
 serve({fetch: app.fetch, port: 3000}, async info => {
-    console.log(`Server is listening at http://localhost:${info.port}`);
+    console.log(`Сервер запущен на http://localhost:${info.port}`);
 
     if (TELEGRAM_TOKEN.startsWith("replace_") || TELEGRAM_WEBHOOK_SECRET.startsWith("replace_")) {
         console.error("Замените заглушки TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET в token.mjs на реальные значения.");
