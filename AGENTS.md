@@ -1,24 +1,29 @@
-# Project guidance
+# Правила проекта
 
-This project is the `08-hono-telegram-bot` lesson, copied into its own repository folder. Keep its existing three-layer structure under `src/` and preserve the Hono webhook implementation.
+В этом репозитории находится код урока `08-hono-telegram-bot`. Сохраняйте трёхслойную структуру в `src/` и обработку вебхука через Hono.
 
-## Structure and responsibilities
+## Структура и обязанности слоёв
 
-- `src/server.mjs` is the entry point. It starts the Node.js server and attempts to register the Telegram webhook.
-- `src/presentation/` contains Hono routes and HTTP handling. Keep request parsing, HTTP status codes, webhook secret checks, and routing here.
-- `src/application/` contains use cases for bot commands and must not depend on Hono or HTTP request objects.
-- `src/adapter/` contains integrations with Telegram and external APIs (weather and currency).
-- Keep dependencies flowing from presentation to application and adapters; application may use adapters. Adapters must not import presentation or application modules.
-- `docs/` contains the lesson diagrams and supporting materials.
+- Точка входа — `src/server.mjs`. При запуске этот модуль поднимает сервер Node.js и пытается зарегистрировать вебхук в Telegram.
+- Диаграммы и материалы урока находятся в `docs/`.
 
-## Secrets and local setup
+| Слой | Папка | Ответственность | Пример |
+| --- | --- | --- | --- |
+| Представление | `src/presentation/` | Маршрутизатор принимает вебхук, проверяет его секрет, фильтрует обновления, разбирает команду и передаёт данные сценарию. Здесь же находятся презентеры, которые превращают результат или ошибку сценария в текст ответа. | `telegramMessageRoutes`, `convertCurrencyPresenter` |
+| Прикладная логика | `src/application/` | Сценарий решает, что сделать, кому и какое сообщение отправить. Он вызывает нужный метод презентера и передаёт готовый текст вместе с идентификатором чата адаптеру Telegram. | `convertCurrencyUseCase` |
+| Адаптеры | `src/adapter/` | Отвечают за обмен данными с Telegram, Frankfurter и WeatherAPI. | `telegramApiClient` |
 
-- Never commit bot tokens, webhook secrets, `.env` files, or `token.mjs`.
-- `src/adapter/telegram-api-client.mjs` currently imports `../../token.mjs`. Create that local file with exports named `TELEGRAM_TOKEN` and `TELEGRAM_WEBHOOK_SECRET`; it is intentionally ignored by Git.
-- `.env.example` documents the values without containing real credentials. If secret handling changes, update the code and this guide together.
-- Install dependencies with `npm install`; start the public tunnel with `npm run tunnel` and the bot with `npm start` in separate terminals.
+Сценарий принимает простые данные и работает независимо от Hono и объекта HTTP-запроса. Он может вызывать презентеры и адаптеры. Презентер отвечает только за форматирование. Адаптеры работают независимо от слоёв представления и прикладной логики.
 
-## Changes and verification
+## Секреты и локальный запуск
 
-- Keep the existing dependency set in `package.json`; avoid introducing libraries for functionality available in Node.js or Hono already present.
-- After changing a `.mjs` file, run `node --check` on it. For changes affecting dependencies or webhook wiring, verify imports and startup configuration without exposing credentials.
+- Не добавляйте в коммиты токены бота, секреты вебхука, файлы `.env` и файл `token.mjs`.
+- Адаптер `src/adapter/telegram-api-client.mjs` импортирует `../../token.mjs`. Создайте в корне проекта локальный файл `token.mjs` и экспортируйте из него `TELEGRAM_TOKEN` и `TELEGRAM_WEBHOOK_SECRET`. Git игнорирует этот файл.
+- В `.env.example` приведены примеры значений без настоящих учётных данных. Если меняете способ работы с секретами, обновите код и это руководство вместе.
+- Установите зависимости командой `npm install`. В одном терминале запустите публичный туннель командой `npm run tunnel`, в другом — бота командой `npm start`.
+
+## Внесение и проверка изменений
+
+- Сохраняйте текущий набор зависимостей в `package.json`. Для задач, которые уже решают Node.js или Hono, используйте их встроенные возможности.
+- После изменения каждого файла `.mjs` проверьте его синтаксис командой `node --check <путь-к-файлу>`.
+- Если меняете зависимости или подключение вебхука, проверьте импорты и настройки запуска. При проверке не выводите секреты.
