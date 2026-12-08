@@ -37,3 +37,5 @@ npm start
 - Спецификации: `docs/specs/`
 - Use case диаграммы: `docs/use-cases/user/`
 - C4 схемы: `docs/c4/`
+
+Временная строка для проверки отмены коммита.
