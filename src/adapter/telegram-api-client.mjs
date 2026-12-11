@@ -1,26 +1,27 @@
 import { timingSafeEqual } from "node:crypto";
-import { TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET } from "../token.mjs";
-
-const baseUrl = `https://api.telegram.org/bot${TELEGRAM_TOKEN}`;
+import {config} from "../config.mjs";
 
 export const telegramApiClient = {
+    baseUrl: `https://api.telegram.org/bot${config.telegramToken}`,
     isValidWebhookSecret(value) {
-        const expected = Buffer.from(TELEGRAM_WEBHOOK_SECRET);
+        if (!config.webhookSecret) return false;
+
+        const expected = Buffer.from(config.webhookSecret);
         const received = Buffer.from(value ?? "");
 
         return received.length === expected.length && timingSafeEqual(received, expected);
     },
     async setWebhook(url) {
-        const response = await fetch(`${baseUrl}/setWebhook`, {
+        const response = await fetch(`${this.baseUrl}/setWebhook`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({url, secret_token: TELEGRAM_WEBHOOK_SECRET})
+            body: JSON.stringify({url, secret_token: config.webhookSecret})
         });
 
         return response.json();
     },
     async sendMessage(chatId, text) {
-        const response = await fetch(`${baseUrl}/sendMessage`, {
+        const response = await fetch(`${this.baseUrl}/sendMessage`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({chat_id: chatId, text})

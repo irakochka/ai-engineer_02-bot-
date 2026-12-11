@@ -1,4 +1,5 @@
 import {Hono} from "hono";
+import {config} from "../config.mjs";
 import {telegramApiClient} from "../adapter/telegram-api-client.mjs";
 import {startGreetingUseCase} from "../application/start-use-case.mjs";
 import {convertCurrencyUseCase} from "../application/convert-currency-use-case.mjs";
@@ -39,7 +40,7 @@ function parseConvertArgs(args) {
 export const telegramMessageRoutes = new Hono();
 
 telegramMessageRoutes.post("/webhook", async c => {
-    if (!telegramApiClient.isValidWebhookSecret(c.req.header("X-Telegram-Bot-Api-Secret-Token"))) return c.text("Forbidden", 403);
+    if (!telegramApiClient.isValidWebhookSecret(c.req.header("X-Telegram-Bot-Api-Secret-Token"))) return c.json({message: "Unauthorized"}, 401);
 
     let update;
     try {
@@ -62,13 +63,10 @@ telegramMessageRoutes.post("/webhook", async c => {
 });
 
 export async function registerTelegramWebhook() {
-    const response = await fetch("http://127.0.0.1:4040/api/tunnels");
-    const data = await response.json();
+    if (!config.publicUrl) throw new Error("Задайте PUBLIC_URL — публичный базовый HTTPS URL сервера без / на конце");
 
-    const publicUrl = data.tunnels?.find(tunnel => tunnel.proto === "https")?.public_url;
-    if (!publicUrl) throw new Error("Запустите npm run tunnel перед npm start");
-
-    const result = await telegramApiClient.setWebhook(`${publicUrl}/telegram/webhook`);
+    const webhookUrl = config.publicUrl + "/telegram/webhook";
+    const result = await telegramApiClient.setWebhook(webhookUrl);
     if (!result.ok) throw new Error(result.description ?? "Не удалось зарегистрировать вебхук");
 
     console.log("setWebhook:", result);

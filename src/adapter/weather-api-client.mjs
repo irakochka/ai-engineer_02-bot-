@@ -1,4 +1,4 @@
-import { WEATHER_API_KEY } from "../token.mjs";
+import {config} from "../config.mjs";
 
 const CITY_NOT_FOUND_CODE = 1006;
 
@@ -8,7 +8,7 @@ export const weatherApiClient = {
     // Returns plain weather data; throws an error with code "CITY_NOT_FOUND" when the service finds no location.
     // Error messages never contain the request URL, so the API key does not end up in logs.
     async getCurrentWeather(city) {
-        const params = new URLSearchParams({key: WEATHER_API_KEY, q: city, lang: "ru"});
+        const params = new URLSearchParams({key: config.weatherApiKey, q: city, lang: "ru"});
         const response = await fetch(`${this.baseUrl}/current.json?${params}`);
         const data = await response.json().catch(() => null);
 
