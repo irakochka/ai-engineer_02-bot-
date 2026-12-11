@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET } from "../../token.mjs";
+import { TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET } from "../token.mjs";
 
 const baseUrl = `https://api.telegram.org/bot${TELEGRAM_TOKEN}`;
 

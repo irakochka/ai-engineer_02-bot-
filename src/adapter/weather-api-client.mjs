@@ -1,4 +1,4 @@
-import { WEATHER_API_KEY } from "../../token.mjs";
+import { WEATHER_API_KEY } from "../token.mjs";
 
 const CITY_NOT_FOUND_CODE = 1006;
 

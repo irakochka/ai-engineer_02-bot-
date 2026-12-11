@@ -1,7 +1,7 @@
 import {serve} from "@hono/node-server";
 import {app} from "./presentation/http-app.mjs";
 import {registerTelegramWebhook} from "./presentation/telegram-message-router.mjs";
-import {TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET} from "../token.mjs";
+import {TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET} from "./token.mjs";
 
 serve({fetch: app.fetch, port: 3000}, async info => {
     console.log(`Сервер запущен на http://localhost:${info.port}`);
