@@ -25,21 +25,42 @@ package "src/presentation" {
     }
 }
 
+package "src/presentation presenters" {
+    class "startGreetingPresenter" as StartPresenter <<presenter>> {
+        +greeting(firstName)
+    }
+    class "unrecognizedMessagePresenter" as UnknownPresenter <<presenter>> {
+        +hint()
+    }
+    class "convertCurrencyPresenter" as ConvertPresenter <<presenter>> {
+        +converted(input)
+        +invalidRequest()
+        +unknownCurrency(input)
+        +ratesUnavailable()
+        +formatNumber(value)
+    }
+    class "getWeatherPresenter" as WeatherPresenter <<presenter>> {
+        +weather(weather)
+        +cityMissing()
+        +cityNotFound(city)
+        +weatherUnavailable()
+    }
+}
+
 package "src/application" {
     class "start-use-case.mjs" as Start <<use case>> {
-        +execute(firstName)
+        +execute({chatId, firstName})
     }
     class "unrecognized-message-use-case.mjs" as UnrecognizedMessage <<use case>> {
-        +execute()
+        +execute({chatId})
     }
     class "convert-currency-use-case.mjs" as Convert <<use case>> {
-        +execute(input)
+        +execute({chatId, amount, from, to})
         +validate positive amount and currency codes
-        +format at most 4 decimal places
+        +isValid({amount, from, to})
     }
     class "weather-use-case.mjs" as Weather <<use case>> {
-        +execute(city)
-        +format location, time, condition and measurements
+        +execute({chatId, city})
     }
 }
 
@@ -64,13 +85,21 @@ package "src/adapter" {
 Server --> HttpApp : starts Hono server
 Server --> Router : registers webhook after startup
 HttpApp --> Router : mounts /telegram routes
-Router --> TelegramClient : validates secret; sends response
+Router --> TelegramClient : validates webhook secret
 Router --> Start : /start + Telegram first_name
-Router --> Convert : /convert + remaining arguments
+Router --> Convert : /convert + parsed amount, from, to
 Router --> Weather : /weather + full city name
 Router --> UnrecognizedMessage : default text, unknown command, non-text message
 Convert --> Frankfurter : getRate(from, to)
 Weather --> WeatherApi : getCurrentWeather(city)
+Start --> StartPresenter : greeting(firstName)
+UnrecognizedMessage --> UnknownPresenter : hint()
+Convert --> ConvertPresenter : result or error to text
+Weather --> WeatherPresenter : weather or error to text
+Start --> TelegramClient : sendMessage(chatId, text)
+UnrecognizedMessage --> TelegramClient : sendMessage(chatId, text)
+Convert --> TelegramClient : sendMessage(chatId, text)
+Weather --> TelegramClient : sendMessage(chatId, text)
 
 note right of Start
   Greeting uses first_name when present
