@@ -7,8 +7,8 @@ Container_Boundary(backend, "Bot backend") {
     Component(router, "telegramMessageRoutes", "presentation/", "Разбирает команду")
     Component(weather, "getWeatherUseCase", "application/", "Проверяет название города")
     Component(wp, "getWeatherPresenter", "presentation/", "Форматирует сводку или подсказку")
-    Component(wc, "weatherApiClient", "adapter/", "Возвращает данные о погоде\nКод 1006 при HTTP 400 → CITY_NOT_FOUND")
-    Component(tg, "telegramApiClient", "adapter/", "Преобразует chatId в chat_id")
+    Component(wc, "weatherApiClient", "adapters/", "Возвращает данные о погоде\nКод 1006 при HTTP 400 → CITY_NOT_FOUND")
+    Component(tg, "telegramApiClient", "adapters/", "Преобразует chatId в chat_id")
 }
 System_Ext(weatherApi, "WeatherAPI.com")
 System_Ext(telegram, "Telegram Bot API")

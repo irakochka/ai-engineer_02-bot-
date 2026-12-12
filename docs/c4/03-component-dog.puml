@@ -1,0 +1,36 @@
+@startuml ComponentDog
+!pragma layout smetana
+!include <C4/C4_Component>
+title Фото собаки · /dog
+
+Container_Boundary(backend, "Bot backend") {
+    Component(router, "telegramMessageRoutes", "presentation/", "Распознаёт /dog\nИгнорирует аргументы")
+    Component(dog, "dogUseCase", "application/", "Получает URL и выбирает отправку фото\nРазличает ошибки API и отправки")
+    Component(dp, "dogPresenter", "presentation/", "Возвращает только строки ошибок")
+    Component(dc, "dogApiClient", "adapters/", "Проверяет status и HTTPS URL\nВозвращает URL, не скачивает фото")
+    Component(tg, "telegramApiClient", "adapters/", "Отправляет фото и текст\nПроверяет результат sendPhoto")
+}
+System_Ext(dogApi, "Dog CEO", "API dog.ceo и изображения images.dog.ceo")
+System_Ext(telegram, "Telegram Bot API")
+
+Rel(router, dog, "execute({chatId})")
+Rel(dog, dc, "getRandomPhoto() → URL или ошибка")
+Rel(dc, dogApi, "GET /api/breeds/image/random", "HTTPS")
+Rel(dog, tg, "sendPhoto(chatId, photoUrl), без caption")
+Rel(dog, dp, "Ошибка API или отправки → текст")
+Rel(dog, tg, "При ошибке: sendMessage(chatId, text)")
+Rel(tg, telegram, "POST /sendPhoto или /sendMessage", "HTTPS")
+Rel(telegram, dogApi, "Загружает фото по URL", "HTTPS · images.dog.ceo")
+
+note right of dc
+  5 секунд на запрос и тело, без повторов.
+  HTTP 2xx, status: success, абсолютный HTTPS URL
+  без логина и пароля; иначе ошибка сервиса фото.
+end note
+note bottom of dog
+  sendPhoto: до 10 секунд, без повторов.
+  Отказ, неверный ответ, сеть или таймаут → текст ошибки.
+  Если текст тоже не доставлен, обработчик логирует сбой.
+  Контракты соответствуют реализации команды.
+end note
+@enduml

@@ -1,0 +1,39 @@
+@startuml DeploymentProduction
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+
+title Развёртывание: Telegram-бот в продакшене на Render
+
+Person(user, "Пользователь", "Общается с боевым ботом в Telegram")
+System_Ext(telegram, "Telegram Bot API", "Доставляет webhook и принимает ответы")
+System_Ext(frankfurter, "Frankfurter API", "Внешний сервис валютных курсов")
+System_Ext(weatherApi, "WeatherAPI.com", "Внешний сервис погоды")
+System_Ext(jokeApi, "JokeAPI", "Безопасные шутки на английском")
+System_Ext(dogApi, "Dog CEO", "API dog.ceo и изображения images.dog.ceo")
+System_Ext(github, "GitHub", "Исходный код, pnpm-lock.yaml и render.yaml в ветке деплоя")
+
+Deployment_Node(renderPlatform, "Render", "Бесплатный план · продакшен") {
+    Container(botBackend, "Bot backend", "Node.js 24, Hono", "Web Service sulsul-bot")
+}
+
+Rel(user, telegram, "Отправляет команды и получает ответы")
+BiRel(telegram, botBackend, "Telegram → бот: webhook\nБот → Telegram: регистрация, текст и фото", "HTTPS")
+Rel(botBackend, frankfurter, "Запрашивает курс и дату", "HTTPS")
+Rel(botBackend, weatherApi, "Запрашивает текущую погоду", "HTTPS")
+Rel(renderPlatform, github, "Получает код из выбранной ветки для сборки и деплоя", "Git")
+
+note right of botBackend
+  Сборка: pnpm install --frozen-lockfile.
+  Запуск: src/server.mjs с Secret File .env.
+  config проверяет переменные окружения до старта.
+  PUBLIC_URL — публичный HTTPS адрес Render.
+  Туннель в продакшене не используется.
+  Для домашней работы целевая ветка — week2;
+  её выбор в Render проверяется при деплое.
+end note
+
+Rel(botBackend, jokeApi, "Запрашивает шутку с safe-mode", "HTTPS")
+Rel(botBackend, dogApi, "Запрашивает URL случайного фото", "HTTPS")
+Rel(telegram, dogApi, "Загружает фото по URL, полученному через sendPhoto", "HTTPS · images.dog.ceo")
+
+SHOW_LEGEND()
+@enduml

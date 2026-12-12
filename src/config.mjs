@@ -1,8 +1,8 @@
-// Values come from environment variables (locally from .env, see .env.example).
+// Значения берутся из переменных окружения (локально из .env; см. .env.example).
 export const config = {
     telegramToken: process.env.TELEGRAM_TOKEN,
     webhookSecret: process.env.WEBHOOK_SECRET,
-    // Free key after registration: https://www.weatherapi.com/my/
+    // Бесплатный ключ после регистрации: https://www.weatherapi.com/my/
     weatherApiKey: process.env.WEATHER_API_KEY,
     publicUrl: process.env.PUBLIC_URL,
 };

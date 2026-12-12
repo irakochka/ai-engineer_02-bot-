@@ -8,6 +8,11 @@ services:
     # Secret File доступен в /etc/secrets/ и корне сервиса.
     # Для загрузки его значений в окружение процесса нужен флаг --env-file.
     startCommand: node --env-file=/etc/secrets/.env src/server.mjs
+    # Изменения только в документации не запускают автодеплой.
+    buildFilter:
+      ignoredPaths:
+        - docs/**
+        - "*.md"
     envVars:
       # Версия Node задаётся в YAML; не удаляйте её в дашборде.
       - key: NODE_VERSION

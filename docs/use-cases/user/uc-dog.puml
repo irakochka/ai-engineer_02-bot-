@@ -1,0 +1,52 @@
+@startuml UC_Dog
+
+title Сценарий — Случайное фото собаки (/dog)
+
+actor "Пользователь" as user
+participant "Telegram" as telegram
+participant "Бот" as bot
+participant "Dog CEO" as dogApi
+
+user -> telegram : Отправляет /dog
+telegram -> bot : Передаёт новое сообщение через webhook
+activate bot
+bot -> dogApi : GET /api/breeds/image/random
+activate dogApi
+alt Получен корректный URL фото
+    dogApi --> bot : HTTP 2xx, status: success, message: HTTPS URL
+    bot -> telegram : sendPhoto(chat_id, photo: URL), без подписи
+    alt Telegram принял фото
+        telegram --> bot : HTTP 2xx, ok: true
+        telegram --> user : Показывает фото в чате
+    else Отказ, неверный ответ, ошибка сети или таймаут 10 секунд
+        telegram --> bot : Ошибка или неизвестный результат отправки
+        bot -> telegram : sendMessage: «⚠️ Не получилось отправить фото, попробуй ещё раз.»
+        opt Telegram доступен для текстового ответа
+            telegram --> user : Показывает сообщение об ошибке
+        end
+    end
+else API недоступен, неверный JSON/URL/status или таймаут 5 секунд
+    dogApi --> bot : Ошибка / некорректный ответ / нет ответа
+    bot -> telegram : sendMessage: «⚠️ Сервис с фото собак сейчас недоступен, попробуй позже.»
+    opt Telegram доступен для текстового ответа
+        telegram --> user : Показывает сообщение об ошибке
+    end
+end
+deactivate dogApi
+deactivate bot
+
+note over user, bot
+  /DOG и /Dog@имя_бота поддерживаются.
+  Лишние пробелы и слова после команды игнорируются.
+  Каждый запрос получает случайное фото заново;
+  одинаковые фото допустимы.
+end note
+
+note over bot, dogApi
+  Ключ API не нужен. Бот не скачивает изображение:
+  URL передаётся Telegram, который загружает фото.
+  Автоматических повторов запроса и sendPhoto нет.
+  Если текст ошибки тоже не доставлен, бот логирует сбой
+  и продолжает обрабатывать другие сообщения.
+end note
+@enduml

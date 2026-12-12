@@ -1,19 +1,24 @@
 @startuml Context
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
 
-title Контекст: Telegram-бот для валют и погоды
+title Контекст: Telegram-бот для валют, погоды, шуток и фото · продакшен
 
-Person(user, "Пользователь", "Получает приветствие, конвертирует валюты и запрашивает погоду")
-System(bot, "Telegram-бот", "Обрабатывает /start, /convert, /weather и неизвестные сообщения")
+Person(user, "Пользователь", "Получает приветствие, курсы валют, погоду, шутки и фото собак")
+System(bot, "Telegram-бот", "Обрабатывает /start, /convert, /weather, /joke, /dog и неизвестные сообщения")
 System_Ext(telegram, "Telegram Bot API", "Доставляет обновления через webhook и принимает ответы")
 System_Ext(frankfurter, "Frankfurter API", "Возвращает валютные курсы и дату курса")
 System_Ext(weatherApi, "WeatherAPI.com", "Возвращает текущую погоду по названию города")
+System_Ext(jokeApi, "JokeAPI", "Безопасные шутки на английском")
+System_Ext(dogApi, "Dog CEO", "API dog.ceo и изображения images.dog.ceo")
 
 Rel(user, telegram, "Отправляет команды и читает ответы", "Telegram")
-Rel(telegram, bot, "Доставляет update", "HTTPS webhook")
-Rel(bot, telegram, "Регистрирует webhook и отправляет сообщения", "HTTPS")
+BiRel(telegram, bot, "Telegram → бот: webhook\nБот → Telegram: регистрация, текст и фото", "HTTPS")
 Rel(bot, frankfurter, "Запрашивает валютный курс", "HTTPS")
 Rel(bot, weatherApi, "Запрашивает текущую погоду", "HTTPS")
+
+Rel(bot, jokeApi, "Запрашивает шутку с safe-mode", "HTTPS")
+Rel(bot, dogApi, "Запрашивает URL случайного фото", "HTTPS")
+Rel(telegram, dogApi, "Загружает фото по URL, полученному через sendPhoto", "HTTPS · images.dog.ceo")
 
 SHOW_LEGEND()
 @enduml

@@ -7,8 +7,8 @@ Container_Boundary(backend, "Bot backend") {
     Component(router, "telegramMessageRoutes", "presentation/", "Разбирает команду")
     Component(convert, "convertCurrencyUseCase", "application/", "Проверяет сумму и коды валют")
     Component(cp, "convertCurrencyPresenter", "presentation/", "Форматирует результат, дату и курс\nили подсказку об ошибке")
-    Component(fx, "frankfurterApiClient", "adapter/", "Возвращает дату и курс\nHTTP 422 → UNKNOWN_CURRENCY")
-    Component(tg, "telegramApiClient", "adapter/", "Преобразует chatId в chat_id")
+    Component(fx, "frankfurterApiClient", "adapters/", "Возвращает дату и курс\nHTTP 422 → UNKNOWN_CURRENCY")
+    Component(tg, "telegramApiClient", "adapters/", "Преобразует chatId в chat_id")
 }
 System_Ext(frankfurter, "Frankfurter API")
 System_Ext(telegram, "Telegram Bot API")

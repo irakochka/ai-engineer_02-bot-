@@ -1,9 +1,9 @@
-import {telegramApiClient} from "../adapter/telegram-api-client.mjs";
-import {frankfurterApiClient} from "../adapter/frankfurter-api-client.mjs";
+import {telegramApiClient} from "../adapters/telegram-api-client.mjs";
+import {frankfurterApiClient} from "../adapters/frankfurter-api-client.mjs";
 import {convertCurrencyPresenter} from "../presentation/convert-currency-presenter.mjs";
 
 export const convertCurrencyUseCase = {
-    // amount is a number, from/to are currency codes; whatever the caller could not provide stays undefined
+    // amount — число, from/to — коды валют; непереданные значения остаются undefined
     async execute({chatId, amount, from, to}) {
         if (!this.isValid({amount, from, to})) {
             await telegramApiClient.sendMessage(chatId, convertCurrencyPresenter.invalidRequest());

@@ -1,6 +1,6 @@
 @startuml Code
 
-title Code: обработка команд и интеграции бота
+title Code: приветствие, конвертация и погода
 
 left to right direction
 skinparam packageStyle rectangle
@@ -16,6 +16,7 @@ package "src/server.mjs" {
 package "src/presentation" {
     class "http-app.mjs" as HttpApp <<Hono app>> {
         +app
+        +GET /health → {status: ok}
         +notFound(404)
     }
     class "telegram-message-router.mjs" as Router <<route>> {
@@ -64,11 +65,12 @@ package "src/application" {
     }
 }
 
-package "src/adapter" {
+package "src/adapters" {
     class "telegram-api-client.mjs" as TelegramClient <<adapter>> {
         +isValidWebhookSecret(value)
         +setWebhook(url)
         +sendMessage(chatId, text)
+        +sendPhoto(chatId, photoUrl)
     }
     class "frankfurter-api-client.mjs" as Frankfurter <<adapter>> {
         +getRate(from, to)
@@ -102,18 +104,21 @@ Convert --> TelegramClient : sendMessage(chatId, text)
 Weather --> TelegramClient : sendMessage(chatId, text)
 
 note right of Start
-  Greeting uses first_name when present
-  and shows /convert and /weather examples.
+  Приветствие использует first_name, если имя есть.
+  Примеры: /convert, /weather, /joke и /dog.
 end note
 
 note right of UnrecognizedMessage
-  Default response lists useful commands:
-  /convert and /weather; it omits /start.
+  Подсказка перечисляет /convert, /weather, /joke, /dog.
+  /start в список не включается.
 end note
 
 note bottom of Server
-  Local development reads ngrok URL from
-  http://127.0.0.1:4040/api/tunnels.
-  Credentials are loaded from local token.mjs.
+  src/config.mjs читает и проверяет переменные окружения.
+  registerTelegramWebhook() добавляет /telegram/webhook
+  к config.publicUrl. Без настроек serve() не вызывается.
+  Здесь детализированы существующие сценарии приветствия,
+  валют и погоды; цепочки /joke и /dog показаны отдельно
+  в 03-component-joke.puml и 03-component-dog.puml.
 end note
 @enduml

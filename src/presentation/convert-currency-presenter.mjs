@@ -12,7 +12,7 @@ export const convertCurrencyPresenter = {
         return `🤔 Не понял запрос.\n${this.formatHint}`;
     },
 
-    // currency is the code the service rejected; may be missing, then both requested codes are named
+    // currency — код неизвестной сервису валюты; если он отсутствует, указываются оба запрошенных кода
     unknownCurrency({currency, from, to}) {
         return `❌ Не знаю такую валюту (${currency ?? `${from} или ${to}`}).\n${this.formatHint}`;
     },
@@ -21,7 +21,7 @@ export const convertCurrencyPresenter = {
         return "⚠️ Сервис курсов сейчас недоступен, попробуй позже.";
     },
 
-    // By default up to 4 decimals with a thousands separator: 1152.375 → "1,152.375"
+    // По умолчанию до 4 знаков после запятой с разделителем тысяч: 1152.375 → "1,152.375"
     formatNumber(value, maximumFractionDigits = 4, useGrouping = true) {
         return value.toLocaleString("en-US", {maximumFractionDigits, useGrouping});
     },

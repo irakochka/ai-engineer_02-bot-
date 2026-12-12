@@ -4,10 +4,12 @@
 title Обзор компонентов бота
 
 Container_Boundary(backend, "Bot backend") {
-    Component(httpApp, "app", "Hono", "Принимает POST /telegram/webhook")
+    Component(httpApp, "app", "Hono", "POST /telegram/webhook и GET /health")
     Component(router, "telegramMessageRoutes", "presentation/", "Разбирает команду")
     Component(convert, "convertCurrencyUseCase", "application/", "Проверяет сумму и коды валют")
     Component(weather, "getWeatherUseCase", "application/", "Проверяет название города")
+    Component(joke, "jokeUseCase", "application/", "Выбирает текст шутки или ошибки")
+    Component(dog, "dogUseCase", "application/", "Выбирает фото или текст ошибки")
     Component(start, "startGreetingUseCase", "application/", "Выбирает приветствие")
     Component(unknown, "unrecognizedMessageUseCase", "application/", "Выбирает подсказку")
 }
@@ -16,13 +18,20 @@ Container_Boundary(backend, "Bot backend") {
 Rel(httpApp, router, "Передаёт обновление")
 Rel(router, convert, "/convert")
 Rel(router, weather, "/weather")
+Rel(router, joke, "/joke")
+Rel(router, dog, "/dog")
 Rel(router, start, "/start")
 Rel(router, unknown, "Другие сообщения")
 note right of router
   При запуске сервер вызывает registerTelegramWebhook().
-  URL туннеля берётся из ngrok, секрет и ключи — из token.mjs.
+  URL webhook строится из config.publicUrl.
+  Конфигурация читается из переменных окружения
+  и проверяется при загрузке src/config.mjs.
   Роутер проверяет секрет через telegramApiClient.
-  Каждый сценарий получает текст у своего презентера
-  и вызывает telegramApiClient.sendMessage(chatId, text).
+  Presenter возвращает только строки.
+  Сценарии отправляют текст через sendMessage.
+  dogUseCase отправляет фото через sendPhoto,
+  а при ошибке выбирает текст dogPresenter.
+  /joke и /dog используют отдельные сценарии и адаптеры.
 end note
 @enduml

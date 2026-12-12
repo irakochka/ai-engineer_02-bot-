@@ -1,0 +1,35 @@
+@startuml ComponentJoke
+!pragma layout smetana
+!include <C4/C4_Component>
+title Шутка · /joke
+
+Container_Boundary(backend, "Bot backend") {
+    Component(router, "telegramMessageRoutes", "presentation/", "Разбирает 0–1 аргумент\nКатегория — латинские буквы")
+    Component(joke, "jokeUseCase", "application/", "Выбирает шутку или ошибку\nБез категории использует Any")
+    Component(jp, "jokePresenter", "presentation/", "Возвращает строки\nДля twopart — пустая строка между частями")
+    Component(jc, "jokeApiClient", "adapters/", "Проверяет HTTP, JSON, safe, lang и поля\nКлассифицирует NO_JOKES")
+    Component(tg, "telegramApiClient", "adapters/", "Отправляет текст в Telegram")
+}
+System_Ext(jokeApi, "JokeAPI")
+System_Ext(telegram, "Telegram Bot API")
+
+Rel(router, joke, "execute({chatId, category, invalidFormat})")
+Rel(joke, jc, "getJoke(category) → данные или ошибка")
+Rel(jc, jokeApi, "GET /joke/<категория>?safe-mode", "HTTPS")
+Rel(joke, jp, "Шутка или ошибка → строка")
+Rel(joke, tg, "sendMessage(chatId, text)")
+Rel(tg, telegram, "POST /sendMessage", "HTTPS")
+
+note right of jc
+  5 секунд на запрос и тело, без повторов.
+  HTTP 200/400 + error: true + code: 106 → NO_JOKES.
+  HTTP 429/5xx и прочие ошибки → недоступность.
+  Успех: error: false, safe: true, lang: en,
+  single или twopart с непустыми строками.
+end note
+note bottom of joke
+  При invalidFormat API не вызывается.
+  Текст без перевода и добавленного эмодзи.
+  Контракты соответствуют реализации команды.
+end note
+@enduml

@@ -1,5 +1,5 @@
-import {telegramApiClient} from "../adapter/telegram-api-client.mjs";
-import {weatherApiClient} from "../adapter/weather-api-client.mjs";
+import {telegramApiClient} from "../adapters/telegram-api-client.mjs";
+import {weatherApiClient} from "../adapters/weather-api-client.mjs";
 import {getWeatherPresenter} from "../presentation/get-weather-presenter.mjs";
 
 export const getWeatherUseCase = {
