@@ -1,0 +1,56 @@
+@startuml UC_Joke
+
+title Сценарий — Случайная шутка (/joke)
+
+actor "Пользователь" as user
+participant "Telegram" as telegram
+participant "Бот" as bot
+participant "JokeAPI" as jokeApi
+
+user -> telegram : Отправляет /joke [категория]
+telegram -> bot : Передаёт новое сообщение через webhook
+activate bot
+alt Больше одного аргумента или категория не из латинских букв
+    bot -> telegram : Отправляет «🤔 Не понял запрос.»\nи подсказку формата
+else Формат корректный
+    alt Категория не указана
+        bot -> bot : Выбирает Any
+    else Категория указана
+        bot -> bot : Использует указанную категорию\nбез учёта регистра
+    end
+    bot -> jokeApi : GET /joke/<категория>?safe-mode
+    activate jokeApi
+    alt Получена шутка из одной части (single)
+        jokeApi --> bot : error: false, type: single, joke
+        bot -> telegram : Отправляет текст joke без перевода
+    else Получена шутка из двух частей (twopart)
+        jokeApi --> bot : error: false, type: twopart, setup, delivery
+        bot -> telegram : Отправляет setup, пустую строку, delivery\nбез перевода
+    else Неизвестная категория или нет безопасных шуток
+        jokeApi --> bot : HTTP 200/400, error: true, code: 106
+        bot -> telegram : Отправляет «❌ Не нашёл шуток в категории «<категория>».»\nи подсказку формата
+    else Сервис недоступен, другая ошибка или неверный формат ответа
+        jokeApi --> bot : Другая ошибка, HTTP 429/5xx, неверный ответ\nили таймаут 5 секунд
+        bot -> telegram : Отправляет «⚠️ Сервис шуток сейчас недоступен, попробуй позже.»
+    end
+    deactivate jokeApi
+end
+telegram --> user : Показывает ответ бота
+deactivate bot
+
+note over user, bot
+  Формат: /joke или /joke <категория>
+  Например: /joke programming
+  Регистр команды и категории не важен.
+  Суффикс @имя_бота и лишние пробелы допустимы.
+end note
+
+note over bot, jokeApi
+  Запрос всегда использует safe-mode, ключ API не нужен.
+  Успех: HTTP 2xx, error: false, safe: true, lang: en,
+  известный type и непустые строки нужных полей.
+  Шутка отправляется без добавленного эмодзи.
+  Без категории в сообщении об отсутствии шуток — Any.
+  Запрос и чтение тела: максимум 5 секунд, без повторов.
+end note
+@enduml

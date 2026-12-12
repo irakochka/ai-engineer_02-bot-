@@ -7,8 +7,8 @@ Container_Boundary(backend, "Bot backend") {
     Component(router, "telegramMessageRoutes", "presentation/", "Разбирает команду")
     Component(start, "startGreetingUseCase", "application/", "Выбирает приветствие")
     Component(unknown, "unrecognizedMessageUseCase", "application/", "Выбирает подсказку")
-    Component(sp, "startGreetingPresenter", "presentation/", "Приветствие и примеры команд")
-    Component(up, "unrecognizedMessagePresenter", "presentation/", "Список полезных команд")
+    Component(sp, "startGreetingPresenter", "presentation/", "Приветствие и примеры\n/convert, /weather, /joke, /dog")
+    Component(up, "unrecognizedMessagePresenter", "presentation/", "/convert, /weather, /joke, /dog\nБез /start")
     Component(tg, "telegramApiClient", "adapters/", "Преобразует chatId в chat_id")
 }
 System_Ext(telegram, "Telegram Bot API")

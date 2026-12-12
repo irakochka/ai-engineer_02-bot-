@@ -6,6 +6,9 @@ import {convertCurrencyUseCase} from "../application/convert-currency-use-case.m
 import {getWeatherUseCase} from "../application/weather-use-case.mjs";
 import {unrecognizedMessageUseCase} from "../application/unrecognized-message-use-case.mjs";
 
+import {jokeUseCase} from "../application/joke-use-case.mjs";
+import {dogUseCase} from "../application/dog-use-case.mjs";
+
 async function routeMessage(message) {
     const chatId = message.chat.id;
     // "  /Convert@MyBot   100  usd eur " → команда "/convert", аргументы ["100", "usd", "eur"]
@@ -20,9 +23,22 @@ async function routeMessage(message) {
             return convertCurrencyUseCase.execute({chatId, ...parseConvertArgs(args)});
         case "/weather":
             return getWeatherUseCase.execute({chatId, city: argsText});
+        case "/joke":
+            return jokeUseCase.execute({
+                chatId,
+                category: args[0],
+                invalidFormat: !isValidJokeArgs(args),
+            });
+        case "/dog":
+            return dogUseCase.execute({chatId});
         default:
             return unrecognizedMessageUseCase.execute({chatId});
     }
+}
+
+// Категория необязательна; если передана — это одно слово из латинских букв.
+function isValidJokeArgs(args) {
+    return args.length === 0 || (args.length === 1 && /^[a-z]+$/i.test(args[0]));
 }
 
 // ["12,5", "usd", "eur"] → {amount: 12.5, from: "usd", to: "eur"}; поля, не соответствующие формату, остаются незаданными

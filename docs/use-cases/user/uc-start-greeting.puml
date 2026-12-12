@@ -15,7 +15,7 @@ alt В профиле Telegram указано имя
 else Имени в профиле нет
     bot -> bot : Формирует приветствие без имени
 end
-bot --> telegram : Отправляет приветствие и примеры /convert и /weather
+bot --> telegram : Отправляет приветствие и примеры /convert, /weather, /joke и /dog
 telegram --> user : Показывает ответ бота
 deactivate bot
 

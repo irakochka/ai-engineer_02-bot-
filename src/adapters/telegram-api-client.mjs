@@ -20,6 +20,20 @@ export const telegramApiClient = {
 
         return response.json();
     },
+    async sendPhoto(chatId, photoUrl) {
+        // URL передаётся Telegram: бот не скачивает и не хранит изображение.
+        const response = await fetch(`${this.baseUrl}/sendPhoto`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({chat_id: chatId, photo: photoUrl}),
+            signal: AbortSignal.timeout(10000),
+        });
+        const data = await response.json();
+        if (!response.ok || data?.ok !== true) {
+            throw new Error("Telegram не подтвердил отправку фото");
+        }
+        return data.result;
+    },
     async sendMessage(chatId, text) {
         const response = await fetch(`${this.baseUrl}/sendMessage`, {
             method: "POST",

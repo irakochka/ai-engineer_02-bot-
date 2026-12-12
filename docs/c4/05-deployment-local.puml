@@ -7,6 +7,8 @@ Person(user, "Пользователь", "Общается с ботом в Tele
 System_Ext(telegram, "Telegram Bot API", "Доставляет webhook и принимает ответы")
 System_Ext(frankfurter, "Frankfurter API", "Внешний сервис валютных курсов")
 System_Ext(weatherApi, "WeatherAPI.com", "Внешний сервис погоды")
+System_Ext(jokeApi, "JokeAPI", "Безопасные шутки на английском")
+System_Ext(dogApi, "Dog CEO", "API dog.ceo и изображения images.dog.ceo")
 
 Deployment_Node(devMachine, "Компьютер разработчика", "Локальная среда разработки") {
     Deployment_Node(nodeRuntime, "Node.js runtime", "Node.js") {
@@ -21,7 +23,7 @@ Deployment_Node(devMachine, "Компьютер разработчика", "Ло
 Rel(user, telegram, "Отправляет команды и получает ответы")
 Rel(telegram, tunnel, "POST /telegram/webhook", "HTTPS")
 Rel(tunnel, botBackend, "Проксирует запрос", "HTTP localhost:3000")
-Rel(botBackend, telegram, "Регистрирует webhook и отправляет сообщения", "HTTPS")
+Rel(botBackend, telegram, "Регистрирует webhook, отправляет текст и фото", "HTTPS")
 Rel(botBackend, frankfurter, "Запрашивает курс и дату", "HTTPS")
 Rel(botBackend, weatherApi, "Запрашивает текущую погоду", "HTTPS")
 
@@ -30,6 +32,10 @@ note right of botBackend
   PUBLIC_URL задаёт адрес ngrok вручную.
   Секреты dev-бота остаются вне Git.
 end note
+
+Rel(botBackend, jokeApi, "Запрашивает шутку с safe-mode", "HTTPS")
+Rel(botBackend, dogApi, "Запрашивает URL случайного фото", "HTTPS")
+Rel(telegram, dogApi, "Загружает фото по URL, полученному через sendPhoto", "HTTPS · images.dog.ceo")
 
 SHOW_LEGEND()
 @enduml
