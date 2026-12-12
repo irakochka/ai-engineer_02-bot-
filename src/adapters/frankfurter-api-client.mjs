@@ -1,7 +1,7 @@
 export const frankfurterApiClient = {
     baseUrl: "https://api.frankfurter.dev/v2",
 
-    // Returns {date, rate}; throws an error with code "UNKNOWN_CURRENCY" when the service rejects a currency
+    // Возвращает {date, rate}; если сервис не знает валюту, выбрасывает ошибку с кодом "UNKNOWN_CURRENCY"
     async getRate(from, to) {
         const response = await fetch(`${this.baseUrl}/rate/${from.toLowerCase()}/${to.toLowerCase()}`);
         const data = await response.json().catch(() => null);

@@ -64,7 +64,7 @@ package "src/application" {
     }
 }
 
-package "src/adapter" {
+package "src/adapters" {
     class "telegram-api-client.mjs" as TelegramClient <<adapter>> {
         +isValidWebhookSecret(value)
         +setWebhook(url)

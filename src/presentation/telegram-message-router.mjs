@@ -1,6 +1,6 @@
 import {Hono} from "hono";
 import {config} from "../config.mjs";
-import {telegramApiClient} from "../adapter/telegram-api-client.mjs";
+import {telegramApiClient} from "../adapters/telegram-api-client.mjs";
 import {startGreetingUseCase} from "../application/start-use-case.mjs";
 import {convertCurrencyUseCase} from "../application/convert-currency-use-case.mjs";
 import {getWeatherUseCase} from "../application/weather-use-case.mjs";
@@ -8,7 +8,7 @@ import {unrecognizedMessageUseCase} from "../application/unrecognized-message-us
 
 async function routeMessage(message) {
     const chatId = message.chat.id;
-    // "  /Convert@MyBot   100  usd eur " → command "/convert", args ["100", "usd", "eur"]
+    // "  /Convert@MyBot   100  usd eur " → команда "/convert", аргументы ["100", "usd", "eur"]
     const [firstWord = "", ...args] = (message.text ?? "").trim().split(/\s+/);
     const command = firstWord.toLowerCase().split("@")[0];
     const argsText = args.join(" ");
@@ -25,7 +25,7 @@ async function routeMessage(message) {
     }
 }
 
-// ["12,5", "usd", "eur"] → {amount: 12.5, from: "usd", to: "eur"}; fields that do not fit the format are left out
+// ["12,5", "usd", "eur"] → {amount: 12.5, from: "usd", to: "eur"}; поля, не соответствующие формату, остаются незаданными
 function parseConvertArgs(args) {
     if (args.length !== 3) {
         return {};

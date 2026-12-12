@@ -1,4 +1,4 @@
-import {telegramApiClient} from "../adapter/telegram-api-client.mjs";
+import {telegramApiClient} from "../adapters/telegram-api-client.mjs";
 import {unrecognizedMessagePresenter} from "../presentation/unrecognized-message-presenter.mjs";
 
 export const unrecognizedMessageUseCase = {

@@ -5,8 +5,8 @@ const CITY_NOT_FOUND_CODE = 1006;
 export const weatherApiClient = {
     baseUrl: "https://api.weatherapi.com/v1",
 
-    // Returns plain weather data; throws an error with code "CITY_NOT_FOUND" when the service finds no location.
-    // Error messages never contain the request URL, so the API key does not end up in logs.
+    // Возвращает данные о погоде; если город не найден, выбрасывает ошибку с кодом "CITY_NOT_FOUND".
+    // Сообщения об ошибках не содержат URL запроса, чтобы ключ API не попадал в логи.
     async getCurrentWeather(city) {
         const params = new URLSearchParams({key: config.weatherApiKey, q: city, lang: "ru"});
         const response = await fetch(`${this.baseUrl}/current.json?${params}`);

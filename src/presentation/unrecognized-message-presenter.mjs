@@ -1,5 +1,5 @@
 export const unrecognizedMessagePresenter = {
-    // Only commands that do something useful; /start is deliberately not listed
+    // Только полезные команды; /start намеренно не включён в список
     hint() {
         return [
             "Рад буду помочь, выбери команду:",
