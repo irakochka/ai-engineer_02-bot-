@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: sulsul-bot
+    runtime: node
+    plan: free
+    # Render уже предоставляет pnpm; corepack enable не нужен и вызывает ошибку EROFS.
+    buildCommand: pnpm install --frozen-lockfile
+    # Secret File доступен в /etc/secrets/ и корне сервиса.
+    # Для загрузки его значений в окружение процесса нужен флаг --env-file.
+    startCommand: node --env-file=/etc/secrets/.env src/server.mjs
+    envVars:
+      # Версия Node задаётся в YAML; не удаляйте её в дашборде.
+      - key: NODE_VERSION
+        value: "24"
+      # Значения секретов вводятся в дашборде Render и не хранятся в Git.
+      - key: TELEGRAM_TOKEN
+        sync: false
+      - key: WEBHOOK_SECRET
+        sync: false
+      - key: WEATHER_API_KEY
+        sync: false
+      # Публичный адрес https://<имя-сервиса>.onrender.com без / на конце.
+      - key: PUBLIC_URL
+        sync: false
