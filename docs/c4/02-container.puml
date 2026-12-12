@@ -1,22 +1,20 @@
 @startuml Container
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 
-title Контейнеры: Telegram-бот для валют и погоды
+title Контейнеры: Telegram-бот для валют и погоды · продакшен
 
 Person(user, "Пользователь", "Пишет команды боту в Telegram")
 System_Ext(telegram, "Telegram Bot API", "Webhook, setWebhook и sendMessage")
 System_Ext(frankfurter, "Frankfurter API", "Валютные курсы")
 System_Ext(weatherApi, "WeatherAPI.com", "Текущая погода")
-System_Ext(ngrok, "ngrok", "Публикует локальный сервер по HTTPS во время разработки")
 
 System_Boundary(botSystem, "Система Telegram-бота") {
     Container(backend, "Bot backend", "Node.js, Hono", "Принимает webhook, маршрутизирует команды, вызывает сценарии и отправляет ответы")
 }
 
 Rel(user, telegram, "Отправляет команды и читает ответы")
-Rel(telegram, backend, "POST /telegram/webhook", "HTTPS через ngrok в локальной разработке")
+Rel(telegram, backend, "POST /telegram/webhook", "HTTPS")
 Rel(backend, telegram, "setWebhook, sendMessage", "HTTPS")
-Rel(backend, ngrok, "Получает публичный URL туннеля", "HTTP localhost:4040; регистрация webhook")
 Rel(backend, frankfurter, "Получает курс и дату", "HTTPS")
 Rel(backend, weatherApi, "Получает погоду для города", "HTTPS")
 

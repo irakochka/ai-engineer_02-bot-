@@ -1,0 +1,32 @@
+@startuml DeploymentProduction
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+
+title Развёртывание: Telegram-бот в продакшене на Render
+
+Person(user, "Пользователь", "Общается с боевым ботом в Telegram")
+System_Ext(telegram, "Telegram Bot API", "Доставляет webhook и принимает ответы")
+System_Ext(frankfurter, "Frankfurter API", "Внешний сервис валютных курсов")
+System_Ext(weatherApi, "WeatherAPI.com", "Внешний сервис погоды")
+System_Ext(github, "GitHub", "Исходный код, pnpm-lock.yaml и render.yaml в main")
+
+Deployment_Node(renderPlatform, "Render", "Бесплатный план · продакшен") {
+    Container(botBackend, "Bot backend", "Node.js 24, Hono", "Web Service sulsul-bot")
+}
+
+Rel(user, telegram, "Отправляет команды и получает ответы")
+Rel(telegram, botBackend, "POST /telegram/webhook", "HTTPS")
+Rel(botBackend, telegram, "Регистрирует webhook и отправляет сообщения", "HTTPS")
+Rel(botBackend, frankfurter, "Запрашивает курс и дату", "HTTPS")
+Rel(botBackend, weatherApi, "Запрашивает текущую погоду", "HTTPS")
+Rel(renderPlatform, github, "Получает код из main для сборки и деплоя", "Git")
+
+note right of botBackend
+  Сборка: pnpm install --frozen-lockfile.
+  Запуск: src/server.mjs с Secret File .env.
+  config проверяет переменные окружения до старта.
+  PUBLIC_URL — публичный HTTPS адрес Render.
+  Туннель в продакшене не используется.
+end note
+
+SHOW_LEGEND()
+@enduml

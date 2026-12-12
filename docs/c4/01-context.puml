@@ -1,7 +1,7 @@
 @startuml Context
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
 
-title Контекст: Telegram-бот для валют и погоды
+title Контекст: Telegram-бот для валют и погоды · продакшен
 
 Person(user, "Пользователь", "Получает приветствие, конвертирует валюты и запрашивает погоду")
 System(bot, "Telegram-бот", "Обрабатывает /start, /convert, /weather и неизвестные сообщения")

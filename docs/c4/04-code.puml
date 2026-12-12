@@ -112,8 +112,9 @@ note right of UnrecognizedMessage
 end note
 
 note bottom of Server
-  Local development reads ngrok URL from
-  http://127.0.0.1:4040/api/tunnels.
-  Credentials are loaded from local token.mjs.
+  src/config.mjs reads and validates environment variables.
+  registerTelegramWebhook() uses config.publicUrl
+  and appends /telegram/webhook.
+  Missing config values stop startup before serve().
 end note
 @enduml

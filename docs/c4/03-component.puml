@@ -20,7 +20,9 @@ Rel(router, start, "/start")
 Rel(router, unknown, "Другие сообщения")
 note right of router
   При запуске сервер вызывает registerTelegramWebhook().
-  URL туннеля берётся из ngrok, секрет и ключи — из token.mjs.
+  URL webhook строится из config.publicUrl.
+  Конфигурация читается из переменных окружения
+  и проверяется при загрузке src/config.mjs.
   Роутер проверяет секрет через telegramApiClient.
   Каждый сценарий получает текст у своего презентера
   и вызывает telegramApiClient.sendMessage(chatId, text).

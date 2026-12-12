@@ -9,25 +9,27 @@ System_Ext(frankfurter, "Frankfurter API", "Внешний сервис валю
 System_Ext(weatherApi, "WeatherAPI.com", "Внешний сервис погоды")
 
 Deployment_Node(devMachine, "Компьютер разработчика", "Локальная среда разработки") {
-    Deployment_Node(nodeRuntime, "Node.js runtime", "Node.js 26") {
-        Container_Instance(botBackend, "Bot backend", "Node.js, Hono", "Локальный HTTP-сервер на порту 3000")
+    Deployment_Node(nodeRuntime, "Node.js runtime", "Node.js") {
+        Container(botBackend, "Bot backend", "Node.js, Hono", "Локальный HTTP-сервер на порту 3000")
     }
     Deployment_Node(ngrokProcess, "ngrok process", "Локальный процесс") {
-        Container_Instance(tunnel, "HTTPS tunnel", "ngrok", "Публикует localhost:3000 и предоставляет API на localhost:4040")
+        Container(tunnel, "HTTPS tunnel", "ngrok", "Публикует localhost:3000 по публичному HTTPS адресу")
     }
-    Deployment_Node(localSecrets, "Локальная конфигурация", "Файл, исключённый из Git") {
-        ContainerDb(credentials, "token.mjs", "Локальный модуль", "Токен Telegram, секрет webhook и ключ WeatherAPI")
-    }
+
 }
 
 Rel(user, telegram, "Отправляет команды и получает ответы")
 Rel(telegram, tunnel, "POST /telegram/webhook", "HTTPS")
 Rel(tunnel, botBackend, "Проксирует запрос", "HTTP localhost:3000")
-Rel(botBackend, tunnel, "Читает публичный URL при старте", "HTTP localhost:4040/api/tunnels")
-Rel(botBackend, credentials, "Загружает локальные секреты")
 Rel(botBackend, telegram, "Регистрирует webhook и отправляет сообщения", "HTTPS")
 Rel(botBackend, frankfurter, "Запрашивает курс и дату", "HTTPS")
 Rel(botBackend, weatherApi, "Запрашивает текущую погоду", "HTTPS")
+
+note right of botBackend
+  pnpm start читает .env, затем .env.local.
+  PUBLIC_URL задаёт адрес ngrok вручную.
+  Секреты dev-бота остаются вне Git.
+end note
 
 SHOW_LEGEND()
 @enduml
